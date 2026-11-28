@@ -55,7 +55,7 @@ function iniciar(root){
     mensaje(resultado.mensaje);
    }else{
     mensaje('Comprobando '+accion+'…');const d=await pedir(token,accion);
-    if(accion==='status'){render(d);mensaje('Estado consultado en PostgreSQL.');}
+    if(accion==='status'){render(d);const conteo=a=>{const n=d.agentes[a].procesadasUltimoCiclo;return Number.isSafeInteger(n)&&n>=0&&n<=10?String(n):'sin evidencia';};mensaje('Estado consultado en PostgreSQL. Último ciclo registrado — rendimiento: '+conteo('rendimiento')+'; ingeniería: '+conteo('ingenieria')+'. No implica ejecución actual.');}
     else if(accion==='intervals'){mensaje(d.disponible===true?'Intervals.icu respondió. No se muestran datos personales.':'Fuente no verificada.');}
     else if(accion==='concurrencia'){mensaje(d.concurrente===true?'PASS: dos sesiones, sin modificar tareas.':'Concurrencia no verificada.');}
     else {render(await pedir(token,'status'));mensaje(accion==='seed'?'Tareas preparadas; no se duplican.':'Ciclo procesó '+d.procesadas+' tarea(s). Registro: '+(d.registro==='guardado'?'guardado':'no verificado')+'.');}
