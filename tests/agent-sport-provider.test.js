@@ -16,3 +16,10 @@ test('validación exige evidencia y respeto de prescripción',async()=>{
  assert.deepEqual(await crear(null,{verificada:true,unidadesCorrectas:true,respetaPrescripcion:true}).validacionDeportiva(t),{estado:'verificado'});
  await assert.rejects(crear(null).revisionDeportiva({...t,proyectoId:'otro'}));
 });
+
+test('la frescura se mide después de recibir la fuente asíncrona',async()=>{
+ let reloj=ahora;
+ const p=crearProveedorDeportivo({proyectoId,reloj:()=>reloj,leerActividades:async()=>{reloj='2026-11-27T10:00:02Z';return {completa:true,corte:'2026-11-27T10:00:01Z',actividades:[a]};},revisarEvidencia:async()=>({})});
+ assert.deepEqual(await p.revisionDeportiva(t),{estado:'verificado'});
+ assert.deepEqual(await crear({completa:true,corte:'2026-11-27T10:00:01Z',actividades:[a]}).revisionDeportiva(t),{estado:'insuficiente'});
+});
