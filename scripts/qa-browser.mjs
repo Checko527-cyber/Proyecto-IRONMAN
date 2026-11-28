@@ -29,7 +29,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let ws,seq=0;const pending=new Map();
 try{
  let port;
- for(let n=0;n<100;n++){try{port=(await readFile(join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0];break;}catch{await sleep(100);}}
+ for(let n=0;n<450;n++){if(chrome.exitCode!==null)throw Error('Chrome terminó antes de iniciar: '+chrome.exitCode);try{const candidate=(await readFile(join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0];if(/^\d+$/.test(candidate)){port=candidate;break;}}catch{}await sleep(100);}
  if(!port)throw Error('Chrome no disponible');
  const tabs=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
  ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);
