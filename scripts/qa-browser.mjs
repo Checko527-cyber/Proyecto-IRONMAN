@@ -15,7 +15,7 @@ const server=createServer(async(req,res)=>{
   res.setHeader('Content-Type','application/json');
   if(req.headers.authorization!=='Bearer '+testToken){res.statusCode=401;return res.end(JSON.stringify({error:'no_autorizado'}));}
   authorized++;
-  return res.end(JSON.stringify({disponible:true,corte:'2026-11-27T18:00:00Z',agentes:Object.fromEntries(['rendimiento','ingenieria'].map(a=>[a,{estados:stats,leasesVencidos:0,ultimaActividad:'2026-11-27T17:59:00Z',actividad:'reporte_reciente'}]))}));
+  return res.end(JSON.stringify({disponible:true,corte:'2026-11-27T18:00:00Z',agentes:Object.fromEntries(['rendimiento','ingenieria'].map(a=>[a,{estados:stats,leasesVencidos:0,ultimaActividad:'2026-11-27T17:59:00Z',actividad:'reporte_reciente',procesadasUltimoCiclo:a==='rendimiento'?0:null}]))}));
  }
  if(p.startsWith('/api/')){res.statusCode=503;return res.end('{}');}
  const name=p==='/'?'index.html':p.slice(1);
@@ -48,6 +48,7 @@ try{
  await click('invalid');await waitText('Token no autorizado');
  assert.equal(await evaluate("document.querySelector('[data-agent=rendimiento][data-field=validacion]').textContent"),'—');
  await click(testToken);await waitText('Estado consultado en PostgreSQL.');
+ await waitText('rendimiento: 0; ingeniería: sin evidencia');
  assert.equal(await evaluate("document.querySelector('[data-agent=rendimiento][data-field=validacion]').textContent"),'1');
  assert.equal(await evaluate("document.querySelector('#agentAccessToken').value"),'');
  assert.equal(await evaluate("JSON.stringify(localStorage).includes('synthetic-browser-only')||JSON.stringify(sessionStorage).includes('synthetic-browser-only')"),false);
