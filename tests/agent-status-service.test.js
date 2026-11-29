@@ -30,3 +30,14 @@ test('lectura incompleta nunca produce ceros ficticios',async()=>{
 });
 
 test('rechaza conteo de ejecución inválido y cierra lector',async()=>{for(const procesadas of [undefined,-1,'1',1.5]){let cerrado=0;await assert.rejects(consultarEstadoAgentes({...base,conectar:async()=>({supabaseRef:ref,proyectoId,query:async()=>({rows:[{tareas:[],actividad:[{agente:'ingenieria',motivo:'limite_tareas',procesadas,actualizada_en:ahora}]}]}),cerrar:async()=>{cerrado++;}})}),/Actividad inválida/);assert.equal(cerrado,1);}});
+
+test('lectura asíncrona admite actividad concurrente posterior al inicio y publica corte final',async()=>{
+ const fin='2026-11-27T10:00:02Z';let n=0;
+ const r=await consultarEstadoAgentes({...base,reloj:()=>n++?fin:ahora,conectar:async()=>({supabaseRef:ref,proyectoId,query:async()=>({rows:[{tareas:[],actividad:[{agente:'ingenieria',motivo:'limite_tareas',procesadas:1,actualizada_en:fin}]}]})})});
+ assert.equal(r.corte,new Date(fin).toISOString());assert.equal(r.agentes.ingenieria.procesadasUltimoCiclo,1);assert.equal(r.agentes.ingenieria.actividad,'reporte_reciente');
+});
+test('rechaza múltiples filas y leases vencidos fuera de ejecución',async()=>{
+ for(const rows of [[{tareas:[],actividad:[]},{tareas:[],actividad:[]}],[{tareas:[{agente:'ingenieria',estado:'validacion',cantidad:1,vencidas:1,ultima:ahora}],actividad:[]}]]){
+ await assert.rejects(consultarEstadoAgentes({...base,conectar:async()=>({supabaseRef:ref,proyectoId,query:async()=>({rows})})}));
+ }
+});
