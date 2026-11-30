@@ -41,3 +41,11 @@ test('rechaza múltiples filas y leases vencidos fuera de ejecución',async()=>{
  await assert.rejects(consultarEstadoAgentes({...base,conectar:async()=>({supabaseRef:ref,proyectoId,query:async()=>({rows})})}));
  }
 });
+
+test('rechaza fechas de agregado ausentes, inválidas o posteriores al corte y libera conexión',async()=>{
+ for(const ultima of [null,undefined,'no-fecha','2026-11-27T10:00:01Z']){
+  let cerrado=0;
+  await assert.rejects(consultarEstadoAgentes({...base,conectar:async()=>({supabaseRef:ref,proyectoId,query:async()=>({rows:[{tareas:[{agente:'ingenieria',estado:'validacion',cantidad:1,vencidas:0,ultima}],actividad:[]}]}),cerrar:async()=>{cerrado++;}})}),/Fecha de agregado inválida/);
+  assert.equal(cerrado,1);
+ }
+});
