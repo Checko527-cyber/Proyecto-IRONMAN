@@ -35,13 +35,13 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: 'No se encontró el atleta. Agrega INTERVALS_ATHLETE_ID en Vercel con tu ID de intervals.icu (aparece en la URL de tu perfil, ej. i123456).' });
     }
     if (!r.ok) {
-      const t = await r.text();
-      return res.status(502).json({ error: 'Intervals.icu respondió con error ' + r.status, detail: t.slice(0, 300) });
+
+      return res.status(502).json({ error: 'Intervals.icu respondió con error ' + r.status });
     }
 
     const raw = await r.json();
     if (!Array.isArray(raw)) {
-      return res.status(502).json({ error: 'Respuesta inesperada de Intervals.icu.', detail: JSON.stringify(raw).slice(0, 300) });
+      return res.status(502).json({ error: 'Respuesta inesperada de Intervals.icu.' });
     }
 
     // Los nombres de campo pueden variar. Buscamos por coincidencia flexible.
@@ -124,6 +124,6 @@ export default async function handler(req, res) {
       availableFields: Object.keys(sample)
     });
   } catch (e) {
-    return res.status(500).json({ error: 'Error consultando Intervals.icu.', detail: String(e) });
+    return res.status(500).json({ error: 'Error consultando Intervals.icu.' });
   }
 }
