@@ -116,8 +116,8 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: 'Intervals.icu rechazo la clave. Revisa INTERVALS_API_KEY y haz Redeploy.' });
     }
     if (!r.ok) {
-      const t = await r.text();
-      return res.status(502).json({ error: 'Intervals.icu respondio ' + r.status, detail: t.slice(0, 300) });
+
+      return res.status(502).json({ error: 'Intervals.icu respondio ' + r.status });
     }
 
     const crudas = await r.json();
@@ -242,6 +242,6 @@ export default async function handler(req, res) {
       campos_detectados: { kDur, kDist, kDesn, kFcAvg, kFcMax, kCarga, kKcal, kCad }
     });
   } catch (e) {
-    return res.status(500).json({ error: 'Error consultando Intervals.icu.', detail: String(e) });
+    return res.status(500).json({ error: 'Error consultando Intervals.icu.' });
   }
 }
