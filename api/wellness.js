@@ -20,11 +20,10 @@ export default async function handler(req, res) {
 
     // Conservar el origen del progreso desde 2025 para el gráfico histórico de Ruta.
     // La ventana puede reducirse con ?days=120 para vistas de corto plazo.
-    const days = Math.min(730, Math.max(7, parseInt(req.query && req.query.days, 10) || 540));
-    const pad = (n) => String(n).padStart(2, '0');
-    const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    const newest = new Date();
-    const oldest = new Date(Date.now() - days * 86400000);
+    const days = Math.min(730, Math.max(7, parseInt(req.query?.days ?? req.query?.dias, 10) || 540));
+    const fmt = d => d.toISOString().slice(0, 10);
+    const newest = new Date(Date.now() - 5 * 3600000);
+    const oldest = new Date(newest.getTime() - (days - 1) * 86400000);
 
     const url = `https://intervals.icu/api/v1/athlete/${encodeURIComponent(athlete)}/wellness?oldest=${fmt(oldest)}&newest=${fmt(newest)}`;
     const r = await fetch(url, { headers: { Authorization: auth, Accept: 'application/json' } });
@@ -60,11 +59,11 @@ export default async function handler(req, res) {
     };
     const num = (v) => (v == null || v === '' || isNaN(+v)) ? null : +v;
 
-    const sample = raw.find(d => d && Object.keys(d).length > 3) || raw[0] || {};
+    const sample = Object.assign({}, ...raw.filter(d => d && typeof d === 'object'));
     const kSleep = findKey(sample, 'sleepsecs', 'sleep_secs', 'sleeptime', 'sleep');
     const kHrv = findKey(sample, 'hrv', 'hrvsdnn', 'hrv_sdnn');
     const kBB = findKey(sample, 'bodybattery', 'body_battery', 'battery');
-    const kWeight = findKey(sample, 'weight');
+    const kWeight = Object.keys(sample).find(k => k.toLowerCase() === 'weight') || null;
     const kRhr = findKey(sample, 'restinghr', 'resting_hr');
     const kReady = findKey(sample, 'readiness');
     const kCtl = findKey(sample, 'ctl');
@@ -73,7 +72,7 @@ export default async function handler(req, res) {
     const kVo2 = findKey(sample, 'vo2max', 'vo2_max', 'icu_vo2max');
     const kSleepScore = findKey(sample, 'sleepscore', 'sleep_score');
 
-    const wellness = raw.map(d => {
+    const wellness = raw.filter(d => d && typeof d === 'object').map(d => {
       const sleepRawVal = kSleep ? num(d[kSleep]) : null;
       // sleep_secs viene en segundos; si el número es pequeño, ya son horas.
       const sleepH = sleepRawVal == null ? null
@@ -86,7 +85,7 @@ export default async function handler(req, res) {
         sleepScore: kSleepScore ? num(d[kSleepScore]) : null,
         hrv: kHrv ? num(d[kHrv]) : null,
         bb: kBB ? num(d[kBB]) : null,
-        weight: kWeight ? num(d[kWeight]) : null,
+        weight: kWeight && num(d[kWeight]) >= 20 && num(d[kWeight]) <= 350 ? num(d[kWeight]) : null,
         restingHR: kRhr ? num(d[kRhr]) : null,
         readiness: kReady ? num(d[kReady]) : null,
         ctl: ctl == null ? null : +ctl.toFixed(1),
@@ -95,7 +94,7 @@ export default async function handler(req, res) {
         rampRate: kRamp ? num(d[kRamp]) : null,
         vo2max: kVo2 ? num(d[kVo2]) : null
       };
-    }).filter(d => d.date && (d.sleep != null || d.hrv != null || d.bb != null || d.weight != null || d.ctl != null));
+    }).filter(d => d.date && d.date >= fmt(oldest) && d.date <= fmt(newest) && Object.entries(d).some(([k,v]) => k !== 'date' && v != null));
 
     wellness.sort((a, b) => (a.date < b.date ? 1 : -1));
 
