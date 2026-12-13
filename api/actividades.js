@@ -103,11 +103,11 @@ export default async function handler(req, res) {
     const athlete = (INTERVALS_ATHLETE_ID || '0').trim();
     const auth = 'Basic ' + Buffer.from('API_KEY:' + INTERVALS_API_KEY).toString('base64');
 
-    const dias = Math.min(900, Math.max(7, parseInt(req.query && req.query.dias, 10) || 120));
-    const pad = n => String(n).padStart(2, '0');
-    const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    const desde = fmt(new Date(Date.now() - dias * 86400000));
-    const hasta = fmt(new Date(Date.now() + 86400000));
+    const dias = Math.min(900, Math.max(7, parseInt(req.query?.dias ?? req.query?.days, 10) || 120));
+    const fmt = d => d.toISOString().slice(0, 10);
+    const local = new Date(Date.now() - 5 * 3600000);
+    const desde = fmt(new Date(local.getTime() - (dias - 1) * 86400000));
+    const hasta = fmt(local);
 
     const url = `https://intervals.icu/api/v1/athlete/${encodeURIComponent(athlete)}/activities?oldest=${desde}&newest=${hasta}`;
     const r = await fetch(url, { headers: { Authorization: auth, Accept: 'application/json' } });
@@ -163,7 +163,7 @@ export default async function handler(req, res) {
         cadencia: num(a[kCad]),
         fuente: 'intervals'
       };
-    }).filter(a => a.date).sort((a, b) => a.date < b.date ? 1 : -1);
+    }).filter(a => a.date && a.date >= desde && a.date <= hasta).sort((a, b) => a.date < b.date ? 1 : -1);
 
     // --- Fusión con Strava: solo rellena lo que Intervals no tiene ---
     const deStrava = await traerStrava(dias);
@@ -175,7 +175,7 @@ export default async function handler(req, res) {
     const fusionadas = actividades.slice();
     let rellenadas = 0, mejoradas = 0;
     for (const sv of deStrava) {
-      if (sv.date < desde) continue;
+      if (sv.date < desde || sv.date > hasta) continue;
       const i = fusionadas.findIndex(x => mismaSesion(x, sv));
       if (i < 0) { fusionadas.push(sv); rellenadas++; continue; }
       // Misma sesion por dos vias: gana la version con mas datos, conservando
@@ -200,7 +200,7 @@ export default async function handler(req, res) {
 
     const conDatos = actividades.filter(a => a.min != null);
     const ultIntervals = conDatos.length ? conDatos[0].date : null;
-    const hoyStr = fmt(new Date());
+    const hoyStr = hasta;
     const desfase = ultIntervals
       ? Math.round((new Date(hoyStr) - new Date(ultIntervals)) / 86400000) : null;
 
@@ -235,7 +235,7 @@ export default async function handler(req, res) {
         ultima_de_intervals: ultIntervals,
         dias_de_desfase: desfase,
         aviso: (desfase != null && desfase >= 2)
-          ? 'Intervals.icu lleva ' + desfase + ' dias sin recibir actividades. Los huecos se rellenaron con Strava.'
+          ? 'Ultima actividad de Intervals.icu hace ' + desfase + ' dias; esto no implica un fallo de sincronizacion.'
           : null
       },
       rango: { desde, hasta },
