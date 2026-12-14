@@ -1,3 +1,4 @@
+import {fechaBogota,desplazarFecha,fechaActividad,enRango,diasEntre} from '../lib/fecha-bogota.js';
 import { mismaSesion } from '../lib/misma-sesion.js';
 
 // api/actividades.js — Actividades reales desde Intervals.icu (que las recibe de tu Garmin).
@@ -74,7 +75,7 @@ async function traerStrava(dias) {
       return 'other'; };
     return todas.map(a => ({
       id: a.id ? 's' + a.id : null,
-      date: (a.start_date_local || a.start_date || '').slice(0, 10),
+      date: fechaActividad(a),
       startedAt: a.start_date || a.start_date_local || null,
       sport: dep(a.sport_type || a.type),
       tipo_crudo: a.sport_type || a.type || '',
@@ -104,10 +105,8 @@ export default async function handler(req, res) {
     const auth = 'Basic ' + Buffer.from('API_KEY:' + INTERVALS_API_KEY).toString('base64');
 
     const dias = Math.min(900, Math.max(7, parseInt(req.query?.dias ?? req.query?.days, 10) || 120));
-    const fmt = d => d.toISOString().slice(0, 10);
-    const local = new Date(Date.now() - 5 * 3600000);
-    const desde = fmt(new Date(local.getTime() - (dias - 1) * 86400000));
-    const hasta = fmt(local);
+    const hasta = fechaBogota();
+    const desde = desplazarFecha(hasta,1-dias);
 
     const url = `https://intervals.icu/api/v1/athlete/${encodeURIComponent(athlete)}/activities?oldest=${desde}&newest=${hasta}`;
     const r = await fetch(url, { headers: { Authorization: auth, Accept: 'application/json' } });
@@ -148,7 +147,7 @@ export default async function handler(req, res) {
       const tipo = a.type || a.sport || '';
       return {
         id: a.id || null,
-        date: (a.start_date_local || a.start_date || '').slice(0, 10),
+        date: fechaActividad(a),
         startedAt: a.start_date || a.start_date_local || null,
         sport: DEPORTE[tipo] || 'other',
         tipo_crudo: tipo,
@@ -163,7 +162,7 @@ export default async function handler(req, res) {
         cadencia: num(a[kCad]),
         fuente: 'intervals'
       };
-    }).filter(a => a.date && a.date >= desde && a.date <= hasta).sort((a, b) => a.date < b.date ? 1 : -1);
+    }).filter(a => enRango(a.date,desde,hasta)).sort((a, b) => a.date < b.date ? 1 : -1);
 
     // --- Fusión con Strava: solo rellena lo que Intervals no tiene ---
     const deStrava = await traerStrava(dias);
@@ -175,7 +174,7 @@ export default async function handler(req, res) {
     const fusionadas = actividades.slice();
     let rellenadas = 0, mejoradas = 0;
     for (const sv of deStrava) {
-      if (sv.date < desde || sv.date > hasta) continue;
+      if (!enRango(sv.date,desde,hasta)) continue;
       const i = fusionadas.findIndex(x => mismaSesion(x, sv));
       if (i < 0) { fusionadas.push(sv); rellenadas++; continue; }
       // Misma sesion por dos vias: gana la version con mas datos, conservando
@@ -199,10 +198,10 @@ export default async function handler(req, res) {
     limpias.sort((a, b) => a.date < b.date ? 1 : -1);
 
     const conDatos = actividades.filter(a => a.min != null);
-    const ultIntervals = conDatos.length ? conDatos[0].date : null;
+    const ultIntervals = actividades.find(a => a.min != null && a.min > 0)?.date ?? null;
     const hoyStr = hasta;
     const desfase = ultIntervals
-      ? Math.round((new Date(hoyStr) - new Date(ultIntervals)) / 86400000) : null;
+      ? Math.max(0,diasEntre(ultIntervals,hoyStr)) : null;
 
     // Horas y carga agrupadas por semana ISO, para la barra de hecho vs objetivo.
     const semanaDe = iso => {
@@ -238,7 +237,7 @@ export default async function handler(req, res) {
           ? 'Ultima actividad de Intervals.icu hace ' + desfase + ' dias; esto no implica un fallo de sincronizacion.'
           : null
       },
-      rango: { desde, hasta },
+      rango: { desde, hasta, zona: 'America/Bogota' },
       campos_detectados: { kDur, kDist, kDesn, kFcAvg, kFcMax, kCarga, kKcal, kCad }
     });
   } catch (e) {

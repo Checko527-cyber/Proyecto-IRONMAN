@@ -1,0 +1,18 @@
+.base-plan{margin:0 0 16px;padding:18px;color:var(--ink);background:var(--surf);border:1px solid var(--line2);border-radius:16px}
+.base-plan h2{margin:3px 0 6px;font-size:clamp(1.25rem,4vw,1.65rem);line-height:1.2}
+.base-plan .base-plan-note{margin:6px 0 12px;color:var(--mut);font-size:.84rem;line-height:1.45}
+.base-plan label{display:block;color:var(--mut);font-size:.8rem;margin-bottom:4px}
+.base-plan-picker{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:7px;max-width:460px}
+.base-plan-picker :is(button,select){box-sizing:border-box;height:44px;min-width:0;padding:0 7px;font:inherit;font-size:.87rem;color:var(--ink);background:var(--raise);border:1px solid var(--line2);border-radius:8px}
+.base-plan-picker button{cursor:pointer;font-size:1.05rem}
+.base-plan-picker button:disabled{opacity:.45;cursor:default}
+.base-plan :focus-visible{outline:2px solid var(--bike,#3299cc);outline-offset:2px}
+.base-plan-overview{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;margin:14px 0;color:var(--mut)}
+.base-plan-overview strong{font-size:1.25rem;color:var(--ink)}
+.base-plan-overview small{flex:0 0 100%;font-size:.8rem}
+.base-plan-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:8px}
+.base-plan-list div{border-top:1px solid var(--line2);padding:8px 0}
+.base-plan-list h4{font-size:.82rem;margin:0 0 5px}
+.base-plan-list p{display:flex;justify-content:space-between;gap:8px;margin:3px 0;color:var(--mut);font-size:.8rem}
+.base-plan-list b{white-space:nowrap;color:var(--ink)}
+.base-plan details summary{color:var(--ink);cursor:pointer;font-size:.85rem;margin-bottom:5px}
