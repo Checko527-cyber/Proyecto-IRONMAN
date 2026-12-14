@@ -104,9 +104,9 @@ export default async function handler(req, res) {
     const athlete = (INTERVALS_ATHLETE_ID || '0').trim();
     const auth = 'Basic ' + Buffer.from('API_KEY:' + INTERVALS_API_KEY).toString('base64');
 
-    const dias = Math.min(900, Math.max(7, parseInt(req.query && req.query.dias, 10) || 120));
+    const dias = Math.min(900, Math.max(7, parseInt(req.query?.dias ?? req.query?.days, 10) || 120));
     const hasta = fechaBogota();
-    const desde = desplazarFecha(hasta,-dias);
+    const desde = desplazarFecha(hasta,1-dias);
 
     const url = `https://intervals.icu/api/v1/athlete/${encodeURIComponent(athlete)}/activities?oldest=${desde}&newest=${hasta}`;
     const r = await fetch(url, { headers: { Authorization: auth, Accept: 'application/json' } });
@@ -115,8 +115,8 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: 'Intervals.icu rechazo la clave. Revisa INTERVALS_API_KEY y haz Redeploy.' });
     }
     if (!r.ok) {
-      const t = await r.text();
-      return res.status(502).json({ error: 'Intervals.icu respondio ' + r.status, detail: t.slice(0, 300) });
+
+      return res.status(502).json({ error: 'Intervals.icu respondio ' + r.status });
     }
 
     const crudas = await r.json();
@@ -198,7 +198,7 @@ export default async function handler(req, res) {
     limpias.sort((a, b) => a.date < b.date ? 1 : -1);
 
     const conDatos = actividades.filter(a => a.min != null);
-    const ultIntervals = conDatos.length ? conDatos[0].date : null;
+    const ultIntervals = actividades.find(a => a.min != null && a.min > 0)?.date ?? null;
     const hoyStr = hasta;
     const desfase = ultIntervals
       ? Math.max(0,diasEntre(ultIntervals,hoyStr)) : null;
@@ -234,13 +234,13 @@ export default async function handler(req, res) {
         ultima_de_intervals: ultIntervals,
         dias_de_desfase: desfase,
         aviso: (desfase != null && desfase >= 2)
-          ? 'Intervals.icu lleva ' + desfase + ' dias sin recibir actividades. Los huecos se rellenaron con Strava.'
+          ? 'Ultima actividad de Intervals.icu hace ' + desfase + ' dias; esto no implica un fallo de sincronizacion.'
           : null
       },
       rango: { desde, hasta, zona: 'America/Bogota' },
       campos_detectados: { kDur, kDist, kDesn, kFcAvg, kFcMax, kCarga, kKcal, kCad }
     });
   } catch (e) {
-    return res.status(500).json({ error: 'Error consultando Intervals.icu.', detail: String(e) });
+    return res.status(500).json({ error: 'Error consultando Intervals.icu.' });
   }
 }
