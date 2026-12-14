@@ -652,13 +652,14 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(9,12,18,.95);backdrop
 <link rel="stylesheet" href="/performance.css?v=1">
 <link rel="stylesheet" href="/temporada2027.css?v=1">
 <link rel="stylesheet" href="/victoria630.css?v=1">
+<link rel="stylesheet" href="/plan-base-invierno.css?v=1">
 </head>
 <body>
 <div class="wrap">
   <div id="updBanner" class="updbanner" hidden></div>
   <header id="appHeader">
     <div class="brandrow">
-    <div class="brand" data-version="v1226">PROYECTO <em>IRONMAN</em><button class="vbtn" id="btnUpd" title="Buscar actualizaciones" aria-label="Buscar actualizaciones"><span class="vnum">v1226</span><span class="vico">⟳</span></button></div>
+    <div class="brand" data-version="v1227">PROYECTO <em>IRONMAN</em><button class="vbtn" id="btnUpd" title="Buscar actualizaciones" aria-label="Buscar actualizaciones"><span class="vnum">v1227</span><span class="vico">⟳</span></button></div>
       <div class="hdr-right">
         <span class="datechip" id="todayChip"></span>
         <button class="livemini js-live" id="syncAll"><span class="livedot"></span> Sync</button>
@@ -689,6 +690,19 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(9,12,18,.95);backdrop
       <p class="eyebrow" id="planPhaseTitle">Plan semanal · preparando la fase actual…</p>
       <div id="travelBar"></div>
       <div id="importedPlan"></div>
+      <section class="base-plan" id="planBaseInvierno" aria-labelledby="basePlanTitle">
+        <p class="eyebrow" data-plan-version>Proyección base</p>
+        <h2 id="basePlanTitle">Plan base: diciembre a enero</h2>
+        <p class="base-plan-note">Referencia de pretemporada. No sustituye el plan del entrenador ni indica entrenamientos completados. Lunes: descanso. No acumules sesiones perdidas.</p>
+        <label for="basePlanSemana">Semana de la proyección</label>
+        <div class="base-plan-picker">
+          <button type="button" data-plan-step="-1" aria-label="Semana anterior">←</button>
+          <select id="basePlanSemana"></select>
+          <button type="button" data-plan-step="1" aria-label="Semana siguiente">→</button>
+        </div>
+        <div class="base-plan-overview" data-plan-resumen aria-live="polite" aria-atomic="true"><strong></strong><span></span><small></small></div>
+        <details><summary>Ver sesiones previstas y su duración</summary><div class="base-plan-list" data-plan-sesiones></div></details>
+      </section>
       <div class="weeknav" id="weekNav"></div>
       <div class="weeknote" id="weekNote"></div>
       <div id="weekDays"></div>
@@ -4223,5 +4237,6 @@ function wireUpd(){
 <script type="module" src="/temporada2027.js?v=1"></script>
 <script type="module" src="/victoria630.js?v=1"></script>
 <script type="module" src="/nutricion.js?v=1"></script>
+<script type="module" src="/plan-base-invierno.js?v=1"></script>
 </body>
 </html>
