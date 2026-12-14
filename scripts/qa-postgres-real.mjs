@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import postgres from 'postgres';
+import {comprobarHistorialReal} from './qa-sport-history-real.mjs';
 import {prepararArranqueSeguro} from '../lib/ironman-infra-guard.js';
 import {protegerConexionQA} from '../lib/agent-db-permissions.js';
 import {crearAlmacenPostgres} from '../lib/agent-store-pg.js';
@@ -22,6 +23,7 @@ const connect=role=>async c=>{
 };
 try{
  await admin.unsafe("CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE FUNCTION public.rls_auto_enable() RETURNS event_trigger LANGUAGE plpgsql AS $$ BEGIN NULL; END $$;");
+ await comprobarHistorialReal({admin,conectar:()=>postgres({...opts,username:'postgres',password:'synthetic-ci-only'})});
  for(const f of ['ironman_agents_schema.sql','ironman_agents_activity.sql','ironman_qa_backend_roles.sql','ironman_qa_reader_login.sql','ironman_qa_transitions.sql']){
   await admin.unsafe(await readFile(new URL('../db/'+f,import.meta.url),'utf8'));
  }
