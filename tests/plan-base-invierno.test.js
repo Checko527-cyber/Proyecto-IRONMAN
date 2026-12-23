@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {PLAN_BASE, semanaEnBogota, volumenPorDisciplina, duracionPlan} from '../lib/plan-base-invierno.js';
+import {PLAN_BASE, semanaEnBogota, volumenPorDisciplina, duracionPlan, aplicarSemanaBase} from '../lib/plan-base-invierno.js';
 
 test('las nueve semanas y sus sesiones reflejan la revisión vigente del plan documentado',()=>{
  const texto=readFileSync(new URL('../docs/training/2026-12_2027-01-plan-base.md',import.meta.url),'utf8').split('## V1.1')[1];
@@ -28,3 +28,5 @@ test('el resumen suma cada sesión una vez y no asigna días desconocidos',()=>{
  assert.equal(duracionPlan(630),'10 h 30 min');
  assert.equal(duracionPlan(480),'8 h');
 });
+
+test('programación semanal usa el total y los grupos separados del plan base vigente',()=>{const base=PLAN_BASE[3];const row=aplicarSemanaBase({start:base.inicio,days:Array.from({length:7},()=>({}))});assert.equal(row.volMin,480);assert.equal(row.days.reduce((s,d)=>s+d.dmin,0),480);assert.deepEqual(row.days[1].grupos,[{sport:'strength',min:35},{sport:'bike',min:50}]);assert.equal(row.days[0].dmin,0);assert.equal(row.days[6].grupos.length,2);});

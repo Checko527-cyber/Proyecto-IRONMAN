@@ -1257,7 +1257,10 @@ const dowIdx=(today().getDay()+6)%7;
 let CUSTOM_RACES=[];
 function allRaces(){return RACES.concat(CUSTOM_RACES.filter(r=>!String(r.date||'').startsWith('2027-'))).slice().sort((a,b)=>{if(!a.date)return 1;if(!b.date)return -1;return a.date<b.date?-1:1;});}
 function sportFromTag(tag){if(!tag)return null;if(tag.includes('t-swim'))return 'swim';if(tag.includes('t-bike'))return 'bike';if(tag.includes('t-run')||tag.includes('t-race'))return 'run';if(tag.includes('t-str'))return 'strength';return null;}
-function sportMatch(planned,strava){if(!planned)return false;if(planned==='strength')return strava==='other';return planned===strava;}
+function sportMatch(planned,strava){if(!planned)return false;if(planned==='strength')return strava==='other'||strava==='strength';return planned===strava;}
+function plannedGroups(day){return day.grupos||([{sport:sportFromTag(day.tag),min:day.dmin||0}].filter(g=>g.sport&&g.min));}
+function matchingMinutes(day,sessions){return sessions.filter(s=>plannedGroups(day).some(g=>sportMatch(g.sport,s.sport))).reduce((a,s)=>a+(+s.min||0),0);}
+function verifiedPlanDay(day,sessions){const groups=plannedGroups(day);return groups.length>0&&groups.every(g=>sessions.filter(s=>sportMatch(g.sport,s.sport)).reduce((a,s)=>a+(+s.min||0),0)>=Math.max(15,g.min*0.6));}
 const SPORT_IC={swim:'🏊',bike:'🚴',run:'🏃',strength:'💪',other:'🏋️'};
 
 // --- Detalle y logros de una sesión ejecutada ---
@@ -1314,6 +1317,7 @@ function matchStravaWeek(wIdx,sessions){
     const sport=sportFromTag(d.tag);if(!sport)return;
     const ds=dayDateStr(wIdx,i);
     if(ds>todayStr)return; // el futuro jamás se marca como hecho
+    if(d.grupos&&!verifiedPlanDay(d,inWeek.filter(s=>s.date===ds)))return;
     const idx=inWeek.findIndex((s,si)=>!used.has(si)&&s.date===ds&&sportMatch(sport,s.sport));
     if(idx>=0){used.add(idx);autoDone[i]=inWeek[idx];}
   });
@@ -1339,12 +1343,9 @@ function renderRoad(){
 }
 async function todayStravaMatch(){
   const t=PLAN_WEEKS[currentWeekIdx()].days[dowIdx];
-  const sp=sportFromTag(t.tag);if(!sp)return null;
   const sessions=await Store.get('strava_sessions')||[];
-  const ds=fmtLocal(today());
-  const matched=sessions.filter(s=>s.date===ds&&sportMatch(sp,s.sport));
-  const total=matched.reduce((sum,s)=>sum+(+s.min||0),0);
-  return total>=Math.max(20,(+t.dmin||0)*0.6)?matched[0]||null:null;
+  const ds=fmtLocal(today()), matched=sessions.filter(s=>s.date===ds);
+  return verifiedPlanDay(t,matched)?matched.find(s=>plannedGroups(t).some(g=>sportMatch(g.sport,s.sport)))||null:null;
 }
 async function renderTodayButtons(){
   const el=document.getElementById('todayBtns');if(!el)return;
@@ -1406,9 +1407,9 @@ async function renderWeek(){
     // Lo REAL del día: todo lo que Garmin registró esa fecha, planeado o no.
     const delDia=sessions.filter(s=>s.date===ds);
     const realMin=delDia.reduce((a,s)=>a+(+s.min||0),0);
-    const planRealMin=sport?delDia.filter(s=>sportMatch(sport,s.sport)).reduce((a,s)=>a+(+s.min||0),0):0;
+    const planRealMin=matchingMinutes(d,delDia);
     const planMin=+d.dmin||0;
-    const ck=!!manual||restOk||(!future&&!!sport&&planRealMin>=Math.max(20,planMin*0.6));
+    const ck=!!manual||restOk||(!future&&verifiedPlanDay(d,delDia));
     if(ck)hechos++;
     const dLabel=parse(ds).toLocaleDateString('es',{day:'numeric',month:'short'});
     const ctx={longest:auto?L[auto.sport+'_km']:null,weight:wt};
@@ -1428,7 +1429,7 @@ async function renderWeek(){
       `</div></summary>`;
 
     // --- El cuerpo, igual que antes ---
-    const stravaBadge=auto?`<span class="stravatag">✓ Garmin · ${auto.name||''}</span>`:'';
+    const stravaBadge=auto&&(!d.grupos||verifiedPlanDay(d,delDia))?`<span class="stravatag">✓ Garmin · ${auto.name||''}</span>`:'';
     const detail=auto?sessionDetailHtml(auto,ctx):'';
     const objHtml=d.obj?`<div class="dobj">🎯 <b>Objetivo:</b> ${d.obj}</div>`:'';
     const impDay=importedAll.filter(w=>w.date===ds);
@@ -2613,8 +2614,9 @@ async function recomendacionHoy(){
 
   // El semaforo de Garmin se endurece con dos senales que el no ve:
   // la relacion de carga aguda:cronica y el sueno de anoche.
-  let nivel=r.hasData?r.level:'verde';
+  let nivel=r.hasData?r.level:'amarillo';
   const motivos=[];
+  if(!r.hasData)motivos.push('Sin datos recientes verificados: no añadir intensidad.');
   if(ratio!=null&&ratio>1.40){ nivel='rojo'; motivos.push(`Ratio agudo:crónico <b>${ratio}</b> — zona de lesión. Hoy no se negocia.`); }
   else if(ratio!=null&&ratio>1.20){ if(nivel==='verde')nivel='amarillo'; motivos.push(`Ratio agudo:crónico <b>${ratio}</b> — vas cargado. Por encima de 1,30 el riesgo de lesión se dispara.`); }
   if(r.form!=null&&r.form<-20){ if(nivel==='verde')nivel='amarillo'; motivos.push(`Forma (TSB) <b>${r.form}</b>: fatiga acumulada por encima de tu condición.`); }
@@ -2665,8 +2667,7 @@ async function renderRecomendacion(){
   // --- El entreno: el del plan, ya modificado por el estado ---
   const actividadRegistrada=R.hecho.reduce((a,s)=>a+(+s.min||0),0)>=20;
   const sport=sportFromTag(R.plan.tag)||'rest';
-  const minutosDeporte=R.hecho.filter(s=>sportMatch(sport,s.sport)).reduce((a,s)=>a+(+s.min||0),0);
-  const yaEntreno=actividadRegistrada&&sport!=='rest'&&minutosDeporte>=Math.max(20,(+R.plan.dmin||0)*0.6);
+  const yaEntreno=actividadRegistrada&&verifiedPlanDay(R.plan,R.hecho);
   const titulo=actividadRegistrada?((yaEntreno?'✓ ':'')+R.hecho.map(s=>s.name||s.sport).join(' + '))
              :(R.aj?R.aj.t:R.plan.t);
   const cuerpo=actividadRegistrada
@@ -2679,7 +2680,7 @@ async function renderRecomendacion(){
     : (R.aj?R.aj.why:(R.plan.obj||''));
 
   const cambiado=!!R.aj&&!yaEntreno;
-  const hechoHtml=yaEntreno?`<div class="hoy-ok">Actividad de la disciplina planificada registrada</div>`:(actividadRegistrada?`<div class="hoy-orig">La actividad registrada es de otra disciplina; no se marca como cumplida la sesión del entrenador.</div>`:'');
+  const hechoHtml=yaEntreno?`<div class="hoy-ok">Actividad de la disciplina planificada registrada</div>`:(actividadRegistrada?`<div class="hoy-orig">La actividad registrada no acredita todo el plan del día; no se marca como cumplida la prescripción del entrenador.</div>`:'');
   const origen=actividadRegistrada
     ? `<div class="hoy-orig">El plan de hoy era <b>${R.plan.t}</b></div>`
     : (cambiado?`<div class="hoy-orig">El plan de hoy era <b>${R.plan.t}</b> · ajustado por tu estado</div>`:'');
@@ -4200,7 +4201,8 @@ function wireUpd(){
     PHASES.splice(3,0,...phases.map((p,i)=>({n:'FASE '+(i+4),title:p.title,when:p.from+' → '+p.to,body:p.main,goal:p.vol.join('–')+' h/sem · Orientativo, sujeto al plan vigente',zone:p.focus,focus:[p.foco==='run'?'<span class="tag t-run">Carrera</span>':'<span class="tag t-tri">Triatlón</span>']})));
     FASE_CAL.splice(3,0,...phases.map((p,i)=>({...p,n:'FASE '+(i+4)})));
     PHASES.forEach((p,i)=>p.n='FASE '+(i+1)); FASE_CAL.forEach((p,i)=>p.n='FASE '+(i+1));
-    PLAN_WEEKS=generarPlan();
+    const winter=await import('/lib/plan-base-invierno.js?v=2');
+    PLAN_WEEKS=generarPlan().map(w=>winter.aplicarSemanaBase(w));
     selWeek=currentWeekIdx();
   } catch(e) {
     console.error('[Proyecto IRONMAN] No se pudo cargar temporada',e);
