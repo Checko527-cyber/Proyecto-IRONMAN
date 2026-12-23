@@ -90,3 +90,5 @@ test('restricciones generan propuestas sin reescribir sesiones del entrenador',(
   assert.equal(r.propuesta.sesionesEntrenadorProtegidas,true);
   assert.deepEqual(r.propuesta.disciplinasLimitadas,['swim']);
 });
+
+ test('recuperación Victoria a Nariño impide intensificar aunque las métricas sean estables',()=>{const hoy='2027-06-07'; const r=evaluarMotor([{date:hoy,sleep:8,hrv:60,restingHR:50,ctl:50,atl:40}],[],{hoy});assert.equal(r.estado,'recuperar');assert.equal(r.temporada.next.id,'narino');assert.equal(r.propuesta.modificaCalendario,false);});
