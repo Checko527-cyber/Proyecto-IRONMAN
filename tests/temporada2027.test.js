@@ -1,29 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RACES_2027,PHASES_2027,plan2027,daysUntil} from '../lib/temporada2027.js';
-test('Berlín y Chicago conservan fecha oficial y nunca se seleccionan juntos',()=>{
- assert.equal(RACES_2027.berlin.date,'2027-09-26');
- assert.equal(RACES_2027.chicago.date,'2027-10-10');
- assert.equal(plan2027('pendiente').marathon,null);
- assert.equal(plan2027('berlin').marathon.id,'berlin');
- assert.equal(plan2027('chicago').marathon.id,'chicago');
+import {RACES_2027,PHASES_2027,OPTIONAL_2027,plan2027,contextoTemporada,daysUntil,carrerasDashboard} from '../lib/temporada2027.js';
+import {desplazarFecha} from '../lib/fecha-bogota.js';
+test('exactamente cinco carreras, dos picos A; opciones antiguas no reactivan maratones',()=>{
+ assert.deepEqual(Object.keys(RACES_2027),['victoria','narino','mmb','allianz','cartagena']);
+ assert.deepEqual(Object.values(RACES_2027).filter(r=>r.priority==='A').map(r=>r.id),['victoria','cartagena']);
+ for(const legacy of ['berlin','chicago','pendiente'])assert.equal(Object.keys(plan2027(legacy).races).length,5);
+ assert.equal(RACES_2027.allianz.status,'fecha_proyectada');
+ assert.equal(OPTIONAL_2027.status,'opcional_no_programada');
+ assert.ok(!carrerasDashboard().some(r=>r.id===OPTIONAL_2027.id));
+ assert.equal(RACES_2027.narino.conditional,true);
+ assert.deepEqual(RACES_2027.narino.distances,[1.5,40,11]);
 });
-test('Cartagena se desaconseja cuando Berlín es la maratón A+',()=>{
- assert.equal(plan2027('berlin').cartagena.decision,'desaconsejada');
- assert.equal(plan2027('chicago').cartagena.decision,'condicionada');
+test('periodización continua, fechas de carrera y recuperación',()=>{
+ PHASES_2027.forEach((p,i)=>{assert.ok(p.from<=p.to);if(i)assert.equal(desplazarFecha(PHASES_2027[i-1].to,1),p.from);});
+ assert.equal(contextoTemporada('2027-05-31').phase.easy,true);
+ assert.equal(contextoTemporada('2027-06-12').phase.easy,true);
+ assert.equal(contextoTemporada('2027-07-25').phase.focus,'mmb');
+ assert.equal(contextoTemporada('2027-11-29').next,null);
+ assert.equal(daysUntil(RACES_2027.narino.date,new Date('2027-05-30T12:00:00Z')),13);
 });
-test('periodización ordenada y sin fechas finales anteriores a inicio',()=>{
- assert.ok(PHASES_2027.length>=8);
- PHASES_2027.forEach(p=>assert.ok(p.from<=p.to));
- assert.ok(PHASES_2027.every((p,i)=>!i||PHASES_2027[i-1].to<p.from));
-});
-test('cuenta atrás determinista desde 8 noviembre 2026',()=>{
+test('cuenta atrás Bogotá, incluidas horas antes de medianoche local',()=>{
  assert.equal(daysUntil('2027-05-30',new Date('2026-11-08T12:00:00Z')),203);
-});
-
-test('MMB 2027 confirmada y separada como objetivo B',()=>{
- assert.equal(RACES_2027.mmb.date,'2027-07-25');
- assert.equal(RACES_2027.mmb.priority,'B');
- assert.equal(plan2027('pendiente').mmb.decision,'objetivo_B');
- assert.ok(PHASES_2027.some(p=>p.from<='2027-07-25'&&p.to>='2027-07-25'&&p.focus==='mmb'));
+ assert.equal(daysUntil('2027-05-30',new Date('2027-05-30T03:00:00Z')),1);
+ assert.equal(daysUntil('2027-05-30',new Date('2027-05-30T05:00:00Z')),0);
 });
