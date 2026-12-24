@@ -19,6 +19,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Instalar dependencias verificadas
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Ejecutar pruebas
         run: npm test
   postgres-real:
@@ -46,3 +48,5 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Ciclos reales sobre PostgreSQL efímero (sin secretos ni conexiones externas)
         run: node scripts/qa-postgres-real.mjs
+      - name: Importación original FIT en PostgreSQL efímero (datos sintéticos)
+        run: node scripts/qa-fit-import-postgres.mjs
