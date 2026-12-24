@@ -1,0 +1,21 @@
+# Motor deportivo 2.0: primera fase, costo cero
+
+## Auditoría de capacidades (no lectura de datos reales)
+- El adaptador existente de detalle calcula parciales, mitades y zonas y pide series de tiempo, distancia, pulso, altitud, cadencia, velocidad, potencia y balance. No incluye coordenadas GPS en su solicitud de detalle.
+- El listado legado combina proveedores y pierde procedencia por campo, incluso si conserva una etiqueta de fuente. No usarlo como insumo de agentes o nuevo historial hasta verificar autorización y linaje.
+- La suscripción de Strava no resuelve la procedencia ni el acceso de IA. La política vigente de Strava, secciones 5.3–5.5, restringe el uso en IA incluyendo derivados, agregados e índices persistentes. No ampliar extracción, archivado ni mezcla analítica de datos de esa API. Referencias: https://www.strava.com/legal/api_policy y https://developers.strava.com/docs/reference/ .
+- Intervals.icu puede tener datos procedentes de diferentes proveedores. Poder leer un campo no prueba que su uso analítico esté autorizado. Confirmar el linaje y permiso explícito de cada fuente; ante duda, excluirlo del motor y reportar dato no verificado. Preferir archivos FIT originales que aporte voluntariamente el propietario, sin obtenerlos de una API intermediaria restringida. Referencia de exportación: https://support.garmin.com/es-MX/?faq=W1TvTPW8JZ6LfJSfK512Q8 .
+
+## Alcance entregado
+`lib/sport-data-engine.js`: funciones puras, no conectadas a red ni BD. Verifica procedencia declarada por un adaptador confiable, clasifica disciplina y subtipo explícito, adapta registros FIT ya decodificados y cuenta cobertura de sensores y disponibilidad de coordenadas. Diferencia cero medido de ausente. Detecta huecos temporales, descarta puntos fuera de orden y no devuelve posiciones ni identificadores. Piscina, cinta y ciclismo indoor no tienen mapa geográfico en esta auditoría. Un registro sin subtipo no se inventa como pista, río o piscina. No decodifica aún el binario FIT; falta conectar el SDK oficial, mapear balance bilateral con unidades verificadas y separar sesiones de archivos multideporte. No tratar la cobertura como calidad fisiológica ni como certeza de acceso en vivo.
+
+`node --test tests/sport-data-engine.test.js` prueba únicamente casos inventados. No recopilar coordenadas reales en CI, GitHub ni logs. La bandera de procedencia jamás debe ser una autorización enviada por el cliente.
+
+## Puertas antes de activación
+1. P0: autenticar propietario de extremo a extremo, verificar que los consumidores usen una fuente permitida y separar el historial nuevo del dato heredado con linaje incierto. No borrar histórico; cualquier retención o aislamiento de datos preexistentes se evalúa por separado. No añadir endpoint público.
+2. Usar el SDK oficial de FIT (`@garmin/fitsdk`, https://developer.garmin.com/fit/get-the-sdk) con versión fijada y pruebas de integridad de un archivo sintético; probar un archivo original facilitado por el dueño en canal privado cuando exista autorización aplicable. Verificar unidades, sesión multideporte, balance real, GPS y falsos ceros. No publicar datos, claves, ubicaciones ni identidad.
+3. Importación idempotente por hash privado de archivo más identidad del dispositivo/sesión cuando sea verificable; detección de solapamiento, sin colapsar dos sesiones cercanas por hora o nombre. Cache de datos propios por versión/hash con presupuesto y límites; no persistir datos Strava ni derivados. Mantener sincronización y fecha de fuente, no confundir ausencia con error.
+4. Calcular cobertura por deporte/fuente sobre datos autorizados; comparar costo-beneficio de suscripción solo después de validar carencias reales. No declarar disponibilidad de una serie a partir de la documentación del endpoint.
+5. Replay visual: conservar prototipo no geográfico mientras no se apruebe su diseño. Tras aprobación y autorización, usar únicamente rutas originales disponibles con discontinuidades visibles; no interpolar datos faltantes ni divulgar coordenadas privadas. Las sesiones sin mapa se representan explícitamente sin GPS.
+
+Sin dependencia de pago, sin cambios de infraestructura, plan deportivo, prescripciones ni despliegue privado.
