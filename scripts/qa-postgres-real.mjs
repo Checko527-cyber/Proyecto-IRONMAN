@@ -60,3 +60,4 @@ try{
  await ap.cerrar();
  console.log('PASS real PostgreSQL: role login, worker cycles, handoff, heartbeat, status, persistence across connections, independent approval (synthetic providers)');
 }finally{await admin.end({timeout:2});}
+

@@ -659,7 +659,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(9,12,18,.95);backdrop
   <div id="updBanner" class="updbanner" hidden></div>
   <header id="appHeader">
     <div class="brandrow">
-    <div class="brand" data-version="v1227">PROYECTO <em>IRONMAN</em><button class="vbtn" id="btnUpd" title="Buscar actualizaciones" aria-label="Buscar actualizaciones"><span class="vnum">v1227</span><span class="vico">⟳</span></button></div>
+    <div class="brand" data-version="v1228">PROYECTO <em>IRONMAN</em><button class="vbtn" id="btnUpd" title="Buscar actualizaciones" aria-label="Buscar actualizaciones"><span class="vnum">v1228</span><span class="vico">⟳</span></button></div>
       <div class="hdr-right">
         <span class="datechip" id="todayChip"></span>
         <button class="livemini js-live" id="syncAll"><span class="livedot"></span> Sync</button>
@@ -834,7 +834,6 @@ const RACES=[
   {name:"5150 Cartagena",date:"2026-09-06",prio:"B",dmin:190,corto:"5150",exig:52,tag:'<span class="tag t-tri">Tri olímpico</span>',meta:"1.5 km nado · 40 km bici · 10 km carrera. Tu estreno encadenando las tres."},
   {name:"Allianz 15K Bogotá",date:"2026-10-18",prio:"C",test:true,dmin:85,corto:"15K",exig:48,tag:'<span class="tag t-run">15K</span>',meta:"Velocidad y umbral a 2.600 m. Primera de las dos de ruta del cierre."},
   {name:"Split Adidas 28K",date:"2026-11-08",prio:"B",dmin:175,corto:"28K",exig:60,tag:'<span class="tag t-run">28K</span>',meta:"Tu carrera a pie más larga hasta la fecha: 6,4 km por encima de la media maratón. Ritmo de fondo, nutrición en marcha."},
-  {name:"IRONMAN 70.3 Victoria",date:"2027-05-30",prio:"A",dmin:390,corto:"70.3",exig:78,tag:'<span class="tag t-tri">Medio IRONMAN</span>',meta:"Vancouver, Canadá. 1.9 km nado · 90 km bici · 21.1 km carrera. Inscripción confirmada. Ensayo general del IRONMAN."},
   {name:"IRONMAN completo",date:"2028-06-01",prio:"A",dmin:800,corto:"IRONMAN",exig:100,approx:true,summit:true,tag:'<span class="tag" style="background:var(--bike);color:#10141d">META 2028</span>',meta:"Tu destino final. Ventana objetivo: 2028. Fecha exacta a definir tras Victoria."}
 ];
 
@@ -849,18 +848,6 @@ const PHASES=[
    goal:"Allianz 15K 18 oct · Split Adidas 28K 8 nov · Vol 8-10h · Tirada larga 24-26k antes del 28K",
    body:"Dos carreras en tres semanas: velocidad primero, fondo después. El 28K será tu distancia a pie más larga.",
    focus:['<span class="tag t-run">Velocidad</span>','<span class="tag t-run">Fondo</span>','<span class="tag t-bike">Base</span>']},
-  {n:"FASE 4",title:"Base grande + recomposición",when:"9 nov 2026 → ene 2027 · ~11 sem",ratio:"80/20",zone:"Base pura",
-   goal:"Vol 9-10h · Fuerza 2x/sem · Peso 84-86kg · Z2 80% del volumen · Test de umbral",
-   body:"El cimiento del 70.3. Volumen aeróbico y fuerza de gimnasio.",
-   focus:['<span class="tag t-str">Fuerza gym</span>','<span class="tag t-bike">Base bici</span>','<span class="tag t-swim">Técnica</span>']},
-  {n:"FASE 5",title:"Construcción 70.3 Victoria",when:"feb → 30 may 2027 · ~17 sem",ratio:"70/30",zone:"Específico 70.3",
-   goal:"Vol 10-12h · Bici 90k · Brick 3h · Nado 1.9k aguas abiertas con wetsuit · Carrera 18k post-bici",
-   body:"Build específico hacia Vancouver. Fondos largos, bricks y nutrición de carrera.",
-   focus:['<span class="tag t-brick">Bricks largos</span>','<span class="tag t-bike">Fondos</span>','<span class="tag t-swim">Wetsuit</span>']},
-  {n:"FASE 6",title:"70.3 Victoria → base Ironman",when:"jun → dic 2027 · ~28 sem",ratio:"80/20",zone:"Base + volumen",
-   goal:"70.3 finisher 30 may · luego Vol 11-13h · Bici 120k · Tirada 25-30k · 3,2+ W/kg",
-   body:"Corres el 70.3 en Vancouver. Recuperas y empieza el gran volumen del Ironman.",
-   focus:['<span class="tag t-tri">70.3</span>','<span class="tag t-bike">Volumen</span>','<span class="tag t-run">Fondos</span>']},
   {n:"FASE 7",title:"Construcción IRONMAN",when:"ene → carrera 2028 · ~20 sem",ratio:"75/25",zone:"Específico IM",
    goal:"Vol 12-14h · Bici 5-6h fondo · Brick día completo · Nutrición 60-90g CH/h",
    body:"Build del Ironman: 3.8 nado / 180 bici / 42 carrera.",
@@ -956,9 +943,6 @@ const FASE_CAL=[
   {n:"FASE 1",from:"2026-06-01",to:"2026-07-26",vol:[6,8],    bikeL:[60,90],  runL:[80,130],foco:"run"},
   {n:"FASE 2",from:"2026-07-27",to:"2026-09-06",vol:[4,7],    bikeL:[90,120], runL:[45,75], foco:"tri"},
   {n:"FASE 3",from:"2026-09-07",to:"2026-11-08",vol:[9.5,11.5], bikeL:[120,195],runL:[80,160],foco:"run"},
-  {n:"FASE 4",from:"2026-11-09",to:"2027-01-31",vol:[10,12],  bikeL:[150,240],runL:[70,110],foco:"base"},
-  {n:"FASE 5",from:"2027-02-01",to:"2027-05-30",vol:[11,13.5],bikeL:[180,300],runL:[80,135],foco:"tri"},
-  {n:"FASE 6",from:"2027-05-31",to:"2027-12-31",vol:[11,13],  bikeL:[210,330],runL:[90,150],foco:"base"},
   {n:"FASE 7",from:"2028-01-01",to:"2028-12-31",vol:[12,14],  bikeL:[240,390],runL:[100,170],foco:"im"},
   {n:"FASE 8",from:"2029-01-01",to:"2029-12-31",vol:[14,16],  bikeL:[300,420],runL:[110,180],foco:"ultra"},
   {n:"FASE 9",from:"2030-01-01",to:"2035-12-31",vol:[16,18],  bikeL:[360,480],runL:[120,200],foco:"ultra"}
@@ -1199,7 +1183,15 @@ function generarPlan(atras,adelante){
       sCorreLargo(DOW_N[5],runL,fase,tipo),                           // Sáb
       sBrick(DOW_N[6],brickB,brickR,fase)                             // Dom
     ];
-    if(raceIn) days=aplicarCarrera(days,raceIn,fase);
+    if(fase.easy){
+      tipo='recuperacion';
+      days=[sDescanso(DOW_N[0]),sNado(DOW_N[1],25,'suave'),sDescanso(DOW_N[2]),sDescanso(DOW_N[3]),sNado(DOW_N[4],25,'suave'),sDescanso(DOW_N[5]),sDescanso(DOW_N[6])];
+      if(raceIn&&raceIn.conditional){
+        const ix=(parse(raceIn.date).getDay()+6)%7;
+        days[ix]=sDescanso(DOW_N[ix],raceIn.name+' · decisión según recuperación');
+        days[ix].detail='Competencia en calendario, no prescripción. Confirmar recuperación y ausencia de molestias antes de decidir participación y esfuerzo.';
+      }
+    } else if(raceIn) days=aplicarCarrera(days,raceIn,fase);
     else if(recien){
       // El lunes ya es descanso. Lo que se suaviza es el martes y la pista del miercoles.
       days[1]=sNado(DOW_N[1],45,"suave");
@@ -1220,7 +1212,7 @@ function generarPlan(atras,adelante){
 
     const volMin=days.reduce((a,d)=>a+(d.dmin||0),0);
     if(tipo==="carga") ultCarga=volMin;
-    const etq = (raceIn&&raceIn.test) ? "Test de umbral 🏁"
+    const etq = tipo==='recuperacion' ? 'Recuperación · sin intensidad' : (raceIn&&raceIn.test) ? "Test de umbral 🏁"
               : tipo==="carrera" ? "Semana de carrera 🏁"
               : tipo==="taper"   ? "Afinamiento"
               : tipo==="descarga"? "Descarga"
@@ -1229,7 +1221,7 @@ function generarPlan(atras,adelante){
     out.push({
       label:"Sem "+(semFase+1), sub:subt, focus:etq, vol:"~"+(volMin/60).toFixed(1)+" h",
       start:iniS, end:finS, volMin:volMin, tipo:tipo, fase:fase.n, semFase:semFase+1, totFase:totFase,
-      note:raceIn?("<b>"+raceIn.name+"</b> el "+fmtNice(raceIn.date)+". Prioridad "+(raceIn.prio||"C")+"."):
+      note:tipo==='recuperacion'?fase.main:raceIn?("<b>"+raceIn.name+"</b> el "+fmtNice(raceIn.date)+(raceIn.approx?" (proyección, por confirmar)":"")+". Prioridad "+(raceIn.prio||"C")+"."):
            tipo==="taper"?("Afinamiento hacia <b>"+(sig?sig.name:"la carrera")+"</b>: baja el volumen, se mantiene la intensidad."):
            tipo==="descarga"?"Semana de descarga: el cuerpo asimila las tres semanas de carga anteriores.":
            ("<b>"+fase.n+"</b> · semana "+(semFase+1)+" de "+totFase+"."),
@@ -1253,7 +1245,7 @@ const CHECKS=[
 ];
 
 const MS=864e5;
-function today(){const d=new Date();d.setHours(0,0,0,0);return d;}
+function today(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return new Date(+p.year,+p.month-1,+p.day);}
 function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
 function daysTo(s){return Math.round((parse(s)-today())/MS);}
 function fmtDate(s){return parse(s).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});}
@@ -1263,9 +1255,12 @@ function isoWeekKey(dt){const d=new Date(Date.UTC(dt.getFullYear(),dt.getMonth()
 const dowIdx=(today().getDay()+6)%7;
 
 let CUSTOM_RACES=[];
-function allRaces(){return RACES.concat(CUSTOM_RACES).slice().sort((a,b)=>{if(!a.date)return 1;if(!b.date)return -1;return a.date<b.date?-1:1;});}
+function allRaces(){return RACES.concat(CUSTOM_RACES.filter(r=>!String(r.date||'').startsWith('2027-'))).slice().sort((a,b)=>{if(!a.date)return 1;if(!b.date)return -1;return a.date<b.date?-1:1;});}
 function sportFromTag(tag){if(!tag)return null;if(tag.includes('t-swim'))return 'swim';if(tag.includes('t-bike'))return 'bike';if(tag.includes('t-run')||tag.includes('t-race'))return 'run';if(tag.includes('t-str'))return 'strength';return null;}
-function sportMatch(planned,strava){if(!planned)return false;if(planned==='strength')return strava==='other';return planned===strava;}
+function sportMatch(planned,strava){if(!planned)return false;if(planned==='strength')return strava==='other'||strava==='strength';return planned===strava;}
+function plannedGroups(day){return day.grupos||([{sport:sportFromTag(day.tag),min:day.dmin||0}].filter(g=>g.sport&&g.min));}
+function matchingMinutes(day,sessions){return sessions.filter(s=>plannedGroups(day).some(g=>sportMatch(g.sport,s.sport))).reduce((a,s)=>a+(+s.min||0),0);}
+function verifiedPlanDay(day,sessions){const groups=plannedGroups(day);return groups.length>0&&groups.every(g=>sessions.filter(s=>sportMatch(g.sport,s.sport)).reduce((a,s)=>a+(+s.min||0),0)>=Math.max(15,g.min*0.6));}
 const SPORT_IC={swim:'🏊',bike:'🚴',run:'🏃',strength:'💪',other:'🏋️'};
 
 // --- Detalle y logros de una sesión ejecutada ---
@@ -1322,6 +1317,7 @@ function matchStravaWeek(wIdx,sessions){
     const sport=sportFromTag(d.tag);if(!sport)return;
     const ds=dayDateStr(wIdx,i);
     if(ds>todayStr)return; // el futuro jamás se marca como hecho
+    if(d.grupos&&!verifiedPlanDay(d,inWeek.filter(s=>s.date===ds)))return;
     const idx=inWeek.findIndex((s,si)=>!used.has(si)&&s.date===ds&&sportMatch(sport,s.sport));
     if(idx>=0){used.add(idx);autoDone[i]=inWeek[idx];}
   });
@@ -1330,8 +1326,7 @@ function matchStravaWeek(wIdx,sessions){
 }
 
 function currentWeekIdx(){const t=today();for(let i=0;i<PLAN_WEEKS.length;i++){if(t>=parse(PLAN_WEEKS[i].start)&&t<=parse(PLAN_WEEKS[i].end))return i;}if(t<parse(PLAN_WEEKS[0].start))return 0;return PLAN_WEEKS.length-1;}
-PLAN_WEEKS=generarPlan();
-let selWeek=currentWeekIdx();
+let selWeek=0;
 
 function renderRoad(){
   const LIST=allRaces();
@@ -1348,12 +1343,9 @@ function renderRoad(){
 }
 async function todayStravaMatch(){
   const t=PLAN_WEEKS[currentWeekIdx()].days[dowIdx];
-  const sp=sportFromTag(t.tag);if(!sp)return null;
   const sessions=await Store.get('strava_sessions')||[];
-  const ds=fmtLocal(today());
-  const matched=sessions.filter(s=>s.date===ds&&sportMatch(sp,s.sport));
-  const total=matched.reduce((sum,s)=>sum+(+s.min||0),0);
-  return total>=Math.max(20,(+t.dmin||0)*0.6)?matched[0]||null:null;
+  const ds=fmtLocal(today()), matched=sessions.filter(s=>s.date===ds);
+  return verifiedPlanDay(t,matched)?matched.find(s=>plannedGroups(t).some(g=>sportMatch(g.sport,s.sport)))||null:null;
 }
 async function renderTodayButtons(){
   const el=document.getElementById('todayBtns');if(!el)return;
@@ -1415,9 +1407,9 @@ async function renderWeek(){
     // Lo REAL del día: todo lo que Garmin registró esa fecha, planeado o no.
     const delDia=sessions.filter(s=>s.date===ds);
     const realMin=delDia.reduce((a,s)=>a+(+s.min||0),0);
-    const planRealMin=sport?delDia.filter(s=>sportMatch(sport,s.sport)).reduce((a,s)=>a+(+s.min||0),0):0;
+    const planRealMin=matchingMinutes(d,delDia);
     const planMin=+d.dmin||0;
-    const ck=!!manual||restOk||(!future&&!!sport&&planRealMin>=Math.max(20,planMin*0.6));
+    const ck=!!manual||restOk||(!future&&verifiedPlanDay(d,delDia));
     if(ck)hechos++;
     const dLabel=parse(ds).toLocaleDateString('es',{day:'numeric',month:'short'});
     const ctx={longest:auto?L[auto.sport+'_km']:null,weight:wt};
@@ -1437,7 +1429,7 @@ async function renderWeek(){
       `</div></summary>`;
 
     // --- El cuerpo, igual que antes ---
-    const stravaBadge=auto?`<span class="stravatag">✓ Garmin · ${auto.name||''}</span>`:'';
+    const stravaBadge=auto&&(!d.grupos||verifiedPlanDay(d,delDia))?`<span class="stravatag">✓ Garmin · ${auto.name||''}</span>`:'';
     const detail=auto?sessionDetailHtml(auto,ctx):'';
     const objHtml=d.obj?`<div class="dobj">🎯 <b>Objetivo:</b> ${d.obj}</div>`:'';
     const impDay=importedAll.filter(w=>w.date===ds);
@@ -1658,9 +1650,9 @@ async function loadCustomRaces(){const r=await Store.get('custom_races');CUSTOM_
 async function saveCustomRaces(){await Store.set('custom_races',CUSTOM_RACES);}
 function renderCustomRaces(){
   const box=document.getElementById('customRaceList');if(!box)return;
-  if(!CUSTOM_RACES.length){box.innerHTML='<div class="customrace-empty">Aún no has agregado competencias propias. Las que agregues aquí aparecen en tu mapa de ruta de arriba.</div>';return;}
+  if(!CUSTOM_RACES.length){box.innerHTML='<div class="customrace-empty">Aún no hay registros de competencias propias. Los registros locales de 2027 se conservan, sin añadir carga al calendario maestro congelado.</div>';return;}
   const sorted=CUSTOM_RACES.slice().sort((a,b)=>a.date<b.date?-1:1);
-  box.innerHTML=sorted.map(r=>{const n=daysTo(r.date);return `<div class="customrace"><div><div class="crname">${r.name} ${r.dist?`<span class="tag t-run">${r.dist}</span>`:''}</div><div class="crmeta">${fmtDate(r.date)} · ${countLabel(n)}${r.meta?' · '+r.meta:''}</div></div><button class="crdel" data-id="${r.id}" title="Eliminar">✕</button></div>`;}).join('');
+  box.innerHTML=sorted.map(r=>{const n=daysTo(r.date);return `<div class="customrace"><div><div class="crname">${r.name} ${r.dist?`<span class="tag t-run">${r.dist}</span>`:''}</div><div class="crmeta">${fmtDate(r.date)} · ${String(r.date).startsWith("2027-")?"Registro local · fuera de planificación automática":countLabel(n)}${r.meta?' · '+r.meta:''}</div></div><button class="crdel" data-id="${r.id}" title="Eliminar">✕</button></div>`;}).join('');
   box.querySelectorAll('.crdel').forEach(b=>b.onclick=async()=>{CUSTOM_RACES=CUSTOM_RACES.filter(x=>x.id!==b.dataset.id);await saveCustomRaces();renderCustomRaces();renderRuta();renderFeed();toast('Competencia eliminada');});
 }
 function wireRaceForm(){
@@ -2224,7 +2216,8 @@ async function renderRaceHero(){
   const isIM=/ironman/i.test(next.name)&&!is703;
   const is5150=/5150|olímpic|olimpic/i.test(next.name);
   let discs=null;
-  if(is5150)discs=[{ic:'🏊',v:'1.5',u:'km',c:'var(--swim)'},{ic:'🚴',v:'40',u:'km',c:'var(--bike)'},{ic:'🏃',v:'10',u:'km',c:'var(--run)'}];
+  if(next.distances&&next.discipline==='triathlon')discs=next.distances.map((v,j)=>({ic:['🏊','🚴','🏃'][j],v:String(v),u:'km',c:['var(--swim)','var(--bike)','var(--run)'][j]}));
+  else if(is5150)discs=[{ic:'🏊',v:'1.5',u:'km',c:'var(--swim)'},{ic:'🚴',v:'40',u:'km',c:'var(--bike)'},{ic:'🏃',v:'10',u:'km',c:'var(--run)'}];
   else if(is703)discs=[{ic:'🏊',v:'1.9',u:'km',c:'var(--swim)'},{ic:'🚴',v:'90',u:'km',c:'var(--bike)'},{ic:'🏃',v:'21.1',u:'km',c:'var(--run)'}];
   else if(isIM)discs=[{ic:'🏊',v:'3.8',u:'km',c:'var(--swim)'},{ic:'🚴',v:'180',u:'km',c:'var(--bike)'},{ic:'🏃',v:'42.2',u:'km',c:'var(--run)'}];
 
@@ -2245,7 +2238,7 @@ async function renderRaceHero(){
       ${d<=7?'<span class="hero2-badge">esta semana</span>':urgent?'<span class="hero2-badge">recta final</span>':''}
     </div>
     <div class="hero2-main">
-      <div class="hero2-name">${next.name}</div>
+      <div class="hero2-name">${next.name}${next.approx?" · fecha proyectada":""}</div>
       <div class="hero2-count"><span class="h2n">${d}</span><span class="h2u">${d===0?'¡HOY!':d===1?'día':'días'}</span></div>
     </div>
     <div class="hero2-date">${parse(next.date).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
@@ -2621,8 +2614,9 @@ async function recomendacionHoy(){
 
   // El semaforo de Garmin se endurece con dos senales que el no ve:
   // la relacion de carga aguda:cronica y el sueno de anoche.
-  let nivel=r.hasData?r.level:'verde';
+  let nivel=r.hasData?r.level:'amarillo';
   const motivos=[];
+  if(!r.hasData)motivos.push('Sin datos recientes verificados: no añadir intensidad.');
   if(ratio!=null&&ratio>1.40){ nivel='rojo'; motivos.push(`Ratio agudo:crónico <b>${ratio}</b> — zona de lesión. Hoy no se negocia.`); }
   else if(ratio!=null&&ratio>1.20){ if(nivel==='verde')nivel='amarillo'; motivos.push(`Ratio agudo:crónico <b>${ratio}</b> — vas cargado. Por encima de 1,30 el riesgo de lesión se dispara.`); }
   if(r.form!=null&&r.form<-20){ if(nivel==='verde')nivel='amarillo'; motivos.push(`Forma (TSB) <b>${r.form}</b>: fatiga acumulada por encima de tu condición.`); }
@@ -2673,8 +2667,7 @@ async function renderRecomendacion(){
   // --- El entreno: el del plan, ya modificado por el estado ---
   const actividadRegistrada=R.hecho.reduce((a,s)=>a+(+s.min||0),0)>=20;
   const sport=sportFromTag(R.plan.tag)||'rest';
-  const minutosDeporte=R.hecho.filter(s=>sportMatch(sport,s.sport)).reduce((a,s)=>a+(+s.min||0),0);
-  const yaEntreno=actividadRegistrada&&sport!=='rest'&&minutosDeporte>=Math.max(20,(+R.plan.dmin||0)*0.6);
+  const yaEntreno=actividadRegistrada&&verifiedPlanDay(R.plan,R.hecho);
   const titulo=actividadRegistrada?((yaEntreno?'✓ ':'')+R.hecho.map(s=>s.name||s.sport).join(' + '))
              :(R.aj?R.aj.t:R.plan.t);
   const cuerpo=actividadRegistrada
@@ -2687,7 +2680,7 @@ async function renderRecomendacion(){
     : (R.aj?R.aj.why:(R.plan.obj||''));
 
   const cambiado=!!R.aj&&!yaEntreno;
-  const hechoHtml=yaEntreno?`<div class="hoy-ok">Actividad de la disciplina planificada registrada</div>`:(actividadRegistrada?`<div class="hoy-orig">La actividad registrada es de otra disciplina; no se marca como cumplida la sesión del entrenador.</div>`:'');
+  const hechoHtml=yaEntreno?`<div class="hoy-ok">Actividad de la disciplina planificada registrada</div>`:(actividadRegistrada?`<div class="hoy-orig">La actividad registrada no acredita todo el plan del día; no se marca como cumplida la prescripción del entrenador.</div>`:'');
   const origen=actividadRegistrada
     ? `<div class="hoy-orig">El plan de hoy era <b>${R.plan.t}</b></div>`
     : (cambiado?`<div class="hoy-orig">El plan de hoy era <b>${R.plan.t}</b> · ajustado por tu estado</div>`:'');
@@ -4201,6 +4194,23 @@ function wireUpd(){
 (async function(){
   const step=async(name,fn)=>{try{await fn();}catch(e){console.error('[Proyecto IRONMAN] fallo en '+name+':',e);}};
   await step('carreras',loadCustomRaces);
+  try {
+    const season=await import('/lib/temporada2027.js?v=2');
+    RACES.splice(RACES.length-1,0,...season.carrerasDashboard());
+    const phases=season.PHASES_2027;
+    PHASES.splice(3,0,...phases.map((p,i)=>({n:'FASE '+(i+4),title:p.title,when:p.from+' → '+p.to,body:p.main,goal:p.vol.join('–')+' h/sem · Orientativo, sujeto al plan vigente',zone:p.focus,focus:[p.foco==='run'?'<span class="tag t-run">Carrera</span>':'<span class="tag t-tri">Triatlón</span>']})));
+    FASE_CAL.splice(3,0,...phases.map((p,i)=>({...p,n:'FASE '+(i+4)})));
+    PHASES.forEach((p,i)=>p.n='FASE '+(i+1)); FASE_CAL.forEach((p,i)=>p.n='FASE '+(i+1));
+    const winter=await import('/lib/plan-base-invierno.js?v=2');
+    PLAN_WEEKS=generarPlan().map(w=>winter.aplicarSemanaBase(w));
+    selWeek=currentWeekIdx();
+  } catch(e) {
+    console.error('[Proyecto IRONMAN] No se pudo cargar temporada',e);
+    const box=document.getElementById('season2027');
+    if(box)box.textContent='Calendario maestro no disponible. Recarga antes de consultar el plan.';
+    toast('Calendario maestro no disponible. Recarga la página.');
+    return;
+  }
   await step('viaje',loadTravel);
   await step('fecha',()=>{const c=document.getElementById('todayChip');if(c)c.textContent=today().toLocaleDateString('es',{day:'numeric',month:'short'}).toUpperCase();});
   await step('actividades',syncActividades);
@@ -4234,7 +4244,7 @@ function wireUpd(){
 <script src="/analitica.js" defer></script>
 <script src="/premium.js?v=1" defer></script>
 <script src="/performance.js?v=1" defer></script>
-<script type="module" src="/temporada2027.js?v=1"></script>
+<script type="module" src="/temporada2027.js?v=2"></script>
 <script type="module" src="/victoria630.js?v=1"></script>
 <script type="module" src="/nutricion.js?v=1"></script>
 <script type="module" src="/plan-base-invierno.js?v=1"></script>
