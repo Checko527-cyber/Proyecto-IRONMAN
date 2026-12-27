@@ -47,3 +47,19 @@ test('adaptador de registros FIT utiliza segundos, semicircunferencias y unidade
  assert.deepEqual(adaptarRegistrosFIT([{timestamp:'sin_fecha'}]),[]);
 });
 test('límite de lote evita trabajo no acotado',()=>assert.throws(()=>audit(new Array(200001)),/lote_invalido/));
+
+test('cobertura conjunta exige potencia positiva y balance válido en la misma muestra única',()=>{
+ const casos=[
+  [{t:0,potenciaW:200},{t:1,izquierdaPct:50}],
+  [{t:0,potenciaW:200,izquierdaPct:50},{t:1}],
+  [{t:0,potenciaW:0,izquierdaPct:50},{t:1}]
+ ];
+ for(const [i,m] of casos.entries()){
+  const r=audit(m);
+  assert.equal(r.cobertura.potenciaW.pct,50);
+  assert.equal(r.cobertura.izquierdaPct.pct,50);
+  assert.deepEqual(r.coberturaConjuntaPotenciaBalance,{muestras:i===1?1:0,pct:i===1?50:0});
+ }
+ assert.deepEqual(audit([{t:0,potenciaW:200,izquierdaPct:101},{t:0,potenciaW:200,izquierdaPct:50},{t:null,potenciaW:200,izquierdaPct:50}]).coberturaConjuntaPotenciaBalance,{muestras:0,pct:0});
+ assert.deepEqual(audit([]).coberturaConjuntaPotenciaBalance,{muestras:0,pct:null});
+});
